@@ -298,7 +298,7 @@
     <div id="stickyPayBar" class="sticky-pay-bar">
       <div class="cart-summary-text" id="cartCountText">0 items selected</div>
       <div class="pay-corner">
-        <div class="total-display" id="totalAmountDisplay">Total: ₹0</div>
+        <div class="total-display" id="totalAmountDisplay">Total: &#8377;0</div>
         <button id="payNowTriggerBtn" class="pay-btn" disabled onclick="openCheckoutModal()">Pay</button>
       </div>
     </div>
@@ -342,11 +342,11 @@
       <div class="pay-options">
         <button id="cashPayBtn" class="pay-mode-btn cash-opt" onclick="placeOrder('CASH')">
           <span>Cash (Pay at Counter)</span>
-          <span id="cashBtnAmt">₹0</span>
+          <span id="cashBtnAmt">&#8377;0</span>
         </button>
         <button id="onlinePayBtn" class="pay-mode-btn online-opt" onclick="openUpiModal()">
           <span>Online Payment (UPI)</span>
-          <span id="onlineBtnAmt">₹0</span>
+          <span id="onlineBtnAmt">&#8377;0</span>
         </button>
       </div>
     </div>
@@ -367,7 +367,7 @@
         <div class="upi-option" onclick="selectUpi(this, 'Other UPI')">Other UPI</div>
       </div>
 
-      <button id="confirmOnlinePayBtn" class="btn-primary" onclick="placeOrder('ONLINE')">Pay ₹0 Now</button>
+      <button id="confirmOnlinePayBtn" class="btn-primary" onclick="placeOrder('ONLINE')">Pay &#8377;0 Now</button>
     </div>
   </div>
 
@@ -512,7 +512,7 @@
               </div>
             </div>
             <div class="dish-bottom">
-              <div class="dish-price">₹${item.price}</div>
+              <div class="dish-price">&#8377;${item.price}</div>
               <div class="qty-control">
                 <button class="qty-btn" ${isOut || qty === 0 ? 'disabled' : ''} onclick="changeQty(${item.item_id}, -1)">−</button>
                 <span class="qty-val">${qty}</span>
@@ -552,7 +552,7 @@
     function updateCartBar() {
       const { total, count } = getCartTotals();
       document.getElementById('cartCountText').textContent = `${count} item${count === 1 ? '' : 's'} selected`;
-      document.getElementById('totalAmountDisplay').textContent = `Total: ₹${total}`;
+      document.getElementById('totalAmountDisplay').textContent = `Total: &#8377;${total}`;
       document.getElementById('payNowTriggerBtn').disabled = total === 0;
     }
 
@@ -562,18 +562,18 @@
       if (total === 0) return;
 
       document.getElementById('checkoutItemsList').innerHTML =
-        items.map(i => `<div class="checkout-row"><span>${i.name} × ${i.quantity}</span><span>₹${i.price * i.quantity}</span></div>`).join('') +
-        `<div class="checkout-total"><span>Total Payable</span><span>₹${total}</span></div>`;
+        items.map(i => `<div class="checkout-row"><span>${i.name} × ${i.quantity}</span><span>&#8377;${i.price * i.quantity}</span></div>`).join('') +
+        `<div class="checkout-total"><span>Total Payable</span><span>&#8377;${total}</span></div>`;
 
-      document.getElementById('cashBtnAmt').textContent = `₹${total}`;
-      document.getElementById('onlineBtnAmt').textContent = `₹${total}`;
+      document.getElementById('cashBtnAmt').textContent = `&#8377;${total}`;
+      document.getElementById('onlineBtnAmt').textContent = `&#8377;${total}`;
 
       const cashBtn = document.getElementById('cashPayBtn');
       const rulesBox = document.getElementById('paymentRulesContainer');
 
       if (total > 200) {
         cashBtn.classList.add('hidden');
-        rulesBox.innerHTML = `<div class="rule-note warn">Online payment is mandatory for orders above ₹200 to prevent food wastage.</div>`;
+        rulesBox.innerHTML = `<div class="rule-note warn">Online payment is mandatory for orders above &#8377;200 to prevent food wastage.</div>`;
       } else {
         cashBtn.classList.remove('hidden');
         if (currentUser.has_active_cash_order === 1) {
@@ -581,7 +581,7 @@
           rulesBox.innerHTML = `<div class="rule-note danger">You already have 1 active unpaid Cash order. Collect it at the counter before placing another Cash order, or pay Online.</div>`;
         } else {
           cashBtn.disabled = false;
-          rulesBox.innerHTML = `<div class="rule-note warn">Cash orders (≤ ₹200) allow only 1 active uncollected order per ID.</div>`;
+          rulesBox.innerHTML = `<div class="rule-note warn">Cash orders (≤ &#8377;200) allow only 1 active uncollected order per ID.</div>`;
         }
       }
 
@@ -591,7 +591,7 @@
     function openUpiModal() {
       const { total } = getCartTotals();
       closeModal('checkoutModal');
-      document.getElementById('confirmOnlinePayBtn').textContent = `Pay ₹${total} Now`;
+      document.getElementById('confirmOnlinePayBtn').textContent = `Pay &#8377;${total} Now`;
       document.getElementById('upiModal').classList.add('open');
     }
 
@@ -675,11 +675,11 @@
               </div>
 
               <div class="token-items">
-                ${o.items.map(it => `<div class="token-item-row"><span>${it.item_name} × ${it.quantity}</span><span>₹${it.price * it.quantity}</span></div>`).join('')}
+                ${o.items.map(it => `<div class="token-item-row"><span>${it.item_name} × ${it.quantity}</span><span>&#8377;${it.price * it.quantity}</span></div>`).join('')}
               </div>
 
               <div class="token-footer">
-                <strong style="font-size:16px;">Total: ₹${o.total_amount}</strong>
+                <strong style="font-size:16px;">Total: &#8377;${o.total_amount}</strong>
                 <span class="status-pill status-${o.status}">${statusLabels[o.status] || o.status}</span>
               </div>
             </div>
