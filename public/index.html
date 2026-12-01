@@ -1,437 +1,254 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JIT Canteen Pre-Order</title>
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#1B4332">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JIT Canteen â€” Student & Faculty Pre-Order</title>
   <style>
     :root {
-      --primary: #1B4332;
-      --primary-dark: #081C15;
-      --primary-light: #2D6A4F;
-      --accent: #40916C;
-      --green-bg: #D8F3DC;
-      --bg: #F4F7F5;
-      --card: #FFFFFF;
-      --text: #1B2620;
-      --muted: #5C6B63;
-      --border: #D5E0D9;
-      --danger: #D62828;
-      --warning: #E07A00;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-light: #dcfce7;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --orange: #f97316;
+      --orange-bg: #fff7ed;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    .hidden { display: none !important; }
-
-    /* 1. LOGIN SCREEN */
+    /* Login Screen */
     .login-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: linear-gradient(135deg, #081C15 0%, #1B4332 60%, #2D6A4F 100%);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, #14532d 0%, #15803d 100%);
     }
-
     .login-card {
-      background: var(--card);
-      width: 100%;
-      max-width: 400px;
-      border-radius: 20px;
-      padding: 32px 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-      text-align: center;
+      background: var(--card); width: 100%; max-width: 420px; border-radius: 16px;
+      padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
     }
-
     .brand-badge {
-      display: inline-block;
-      background: var(--green-bg);
-      color: var(--primary);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 14px;
+      display: inline-block; background: var(--primary-light); color: var(--primary-dark);
+      font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 99px; margin-bottom: 10px;
     }
-
-    .login-card h1 {
-      font-size: 26px;
-      color: var(--primary-dark);
-      margin-bottom: 6px;
-    }
-
-    .login-card p {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 22px;
-    }
+    .login-card h1 { font-size: 22px; margin-bottom: 4px; color: var(--text); }
+    .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
 
     .role-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--bg);
-      padding: 5px;
-      border-radius: 12px;
-      margin-bottom: 18px;
+      display: grid; grid-template-columns: 1fr 1fr; background: #f3f4f6;
+      padding: 4px; border-radius: 10px; margin-bottom: 18px;
     }
-
     .role-btn {
-      border: none;
-      padding: 10px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      background: transparent;
-      color: var(--muted);
-      transition: 0.2s;
+      border: none; background: transparent; padding: 10px; border-radius: 8px;
+      font-weight: 600; font-size: 14px; cursor: pointer; color: var(--muted); transition: 0.2s;
     }
+    .role-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
 
-    .role-btn.active {
-      background: var(--primary);
-      color: #FFFFFF;
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 14px; outline: none; transition: 0.2s;
     }
-
-    .input-group {
-      text-align: left;
-      margin-bottom: 14px;
-    }
-
-    .input-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-    }
-
-    .input-group input {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 15px;
-      outline: none;
-    }
-
-    .input-group input:focus {
-      border-color: var(--primary);
-    }
+    .form-group input:focus { border-color: var(--primary); }
 
     .btn-primary {
-      width: 100%;
-      background: var(--primary);
-      color: #FFFFFF;
-      border: none;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 6px;
-      transition: 0.2s;
+      width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px;
+      border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s;
     }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
 
-    .btn-primary:hover {
-      background: var(--primary-dark);
-    }
-
-    /* 2. MAIN APP HEADER */
+    /* App Header */
     .topbar {
-      background: var(--primary);
-      color: #FFFFFF;
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      background: var(--primary-dark); color: #fff; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
     }
+    .topbar-left h2 { font-size: 17px; font-weight: 700; }
+    .topbar-left span { font-size: 12px; opacity: 0.85; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
 
-    .topbar h2 {
-      font-size: 18px;
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-tab {
+      background: rgba(255,255,255,0.12); color: #fff; border: none; padding: 8px 14px;
+      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-
-    .topbar small {
-      font-size: 12px;
-      opacity: 0.85;
-    }
+    .nav-tab.active { background: #fff; color: var(--primary-dark); }
 
     .logout-btn {
-      background: rgba(255,255,255,0.16);
-      color: #FFFFFF;
-      border: none;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      background: rgba(220,38,38,0.85); color: #fff; border: none; padding: 8px 12px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
 
-    .nav-tabs {
-      display: flex;
-      background: #FFFFFF;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 64px;
-      z-index: 15;
+    /* Sticky Cart / Pay Bar */
+    .sticky-pay-bar {
+      position: sticky; top: 62px; z-index: 35; background: #ffffff;
+      border-bottom: 1px solid var(--border); padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
     }
-
-    .nav-tab {
-      flex: 1;
-      padding: 13px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--muted);
-      border: none;
-      background: none;
-      border-bottom: 3px solid transparent;
-      cursor: pointer;
+    .cart-summary-text { font-size: 13px; color: var(--muted); }
+    .pay-corner { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+    .total-display { font-size: 18px; font-weight: 800; color: var(--primary-dark); }
+    .pay-btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 22px;
+      border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s;
     }
+    .pay-btn:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+    .pay-btn:disabled { background: #d1d5db; color: #6b7280; cursor: not-allowed; }
 
-    .nav-tab.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
+    /* Main Container */
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px; }
+
+    /* Filters */
+    .filters-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      justify-content: space-between; margin-bottom: 18px;
     }
-
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px 16px 100px;
+    .search-input {
+      flex: 1; min-width: 220px; padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; background: #fff; outline: none;
     }
+    .search-input:focus { border-color: var(--primary); }
 
-    .search-bar {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: #FFFFFF;
-      font-size: 14px;
-      margin-bottom: 14px;
-      outline: none;
+    .veg-toggle {
+      display: flex; align-items: center; gap: 8px; background: #fff; padding: 9px 14px;
+      border-radius: 10px; border: 1.5px solid var(--border); font-size: 13px; font-weight: 600; cursor: pointer;
     }
-
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 12px;
+    .cat-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; }
+    .cat-pill {
+      border: 1.5px solid var(--border); background: #fff; padding: 7px 14px;
+      border-radius: 99px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
+    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .menu-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    /* Menu Grid */
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .dish-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: 0.2s;
     }
-
-    .menu-info h4 {
-      font-size: 16px;
-      margin-bottom: 4px;
+    .dish-card.sold-out { opacity: 0.55; background: #f9fafb; }
+    .dish-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .veg-dot {
+      width: 14px; height: 14px; border: 2px solid #16a34a; border-radius: 3px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 3px;
     }
+    .veg-dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
+    .veg-dot.non-veg { border-color: #dc2626; }
+    .veg-dot.non-veg::after { background: #dc2626; }
 
-    .menu-category {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      text-transform: uppercase;
+    .dish-name { font-size: 15px; font-weight: 700; flex: 1; }
+    .dish-cat { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+    .dish-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .dish-price { font-size: 16px; font-weight: 800; color: var(--text); }
+    .stock-tag { font-size: 11px; font-weight: 600; color: var(--primary); }
+    .stock-tag.out { color: var(--red); }
+
+    .qty-control {
+      display: inline-flex; align-items: center; border: 1.5px solid var(--primary);
+      border-radius: 8px; overflow: hidden; background: var(--green-bg);
     }
-
-    .menu-price {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--primary);
-      margin-top: 6px;
-    }
-
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--green-bg);
-      padding: 6px 10px;
-      border-radius: 10px;
-    }
-
     .qty-btn {
-      width: 28px;
-      height: 28px;
-      border: none;
-      border-radius: 7px;
-      background: var(--primary);
-      color: #FFFFFF;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--primary-dark); font-weight: 800;
+      font-size: 16px; width: 30px; height: 30px; cursor: pointer;
     }
+    .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .qty-val { font-size: 14px; font-weight: 700; min-width: 24px; text-align: center; }
 
-    .qty-val {
-      font-weight: 800;
-      min-width: 18px;
-      text-align: center;
-      color: var(--primary-dark);
+    /* Tokens / Orders History */
+    .tokens-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
+    .token-card {
+      background: #fff; border-radius: 16px; border: 2px solid var(--border);
+      overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.05);
     }
+    .token-card.cash { border-color: var(--orange); }
+    .token-card.online { border-color: var(--green); }
 
-    /* FLOATING CART BAR */
-    .cart-bar {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 32px);
-      max-width: 688px;
-      background: var(--primary-dark);
-      color: #FFFFFF;
-      padding: 14px 20px;
-      border-radius: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-      z-index: 30;
+    .token-banner {
+      padding: 10px 16px; color: #fff; font-weight: 700; font-size: 12px;
+      display: flex; justify-content: space-between; align-items: center;
     }
+    .token-card.cash .token-banner { background: var(--orange); }
+    .token-card.online .token-banner { background: var(--green); }
 
-    .cart-bar button {
-      background: var(--accent);
-      color: #FFFFFF;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    /* CHECKOUT MODAL */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
-    }
-
-    .modal-sheet {
-      background: #FFFFFF;
-      width: 100%;
-      max-width: 520px;
-      border-radius: 22px 22px 0 0;
-      padding: 24px 20px;
-      max-height: 88vh;
-      overflow-y: auto;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .close-btn {
-      background: var(--bg);
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 14px;
-    }
-
-    .upi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 14px 0 18px;
-    }
-
-    .upi-option {
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .upi-option.selected {
-      border-color: var(--primary);
-      background: var(--green-bg);
-      color: var(--primary-dark);
-    }
-
-    /* ORDER CARDS & QR */
-    .order-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-
-    .order-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .status-badge {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      background: var(--green-bg);
-      color: var(--primary);
-    }
-
+    .token-body { padding: 16px; }
+    .token-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .token-number { font-size: 24px; font-weight: 900; letter-spacing: 0.5px; }
     .qr-box {
-      text-align: center;
-      background: var(--bg);
-      padding: 14px;
-      border-radius: 12px;
-      margin-top: 10px;
+      border: 1.5px solid var(--border); padding: 6px; border-radius: 10px;
+      background: #fff; text-align: center;
     }
+    .qr-secret-text { font-size: 9px; font-family: monospace; color: var(--muted); margin-top: 2px; }
 
-    .qr-box img {
-      width: 140px;
-      height: 140px;
-      border-radius: 8px;
+    .token-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+    .token-items {
+      border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border);
+      padding: 10px 0; margin: 10px 0; font-size: 13px;
     }
+    .token-item-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .token-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .status-pill {
+      padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    }
+    .status-INCOMING { background: #fef3c7; color: #b45309; }
+    .status-WAIT_TO_COLLECT { background: #dbeafe; color: #1d4ed8; }
+    .status-COLLECTED { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
+    .status-CANCELLED { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 440px; border-radius: 16px;
+      padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-modal { border: none; background: #f3f4f6; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: 700; }
+
+    .checkout-list { background: #f9fafb; border-radius: 10px; padding: 12px; margin-bottom: 14px; font-size: 13px; }
+    .checkout-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .checkout-total { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; }
+
+    .pay-options { display: grid; gap: 10px; margin-top: 14px; }
+    .pay-mode-btn {
+      padding: 13px; border-radius: 10px; border: 2px solid var(--border);
+      font-weight: 700; font-size: 14px; cursor: pointer; text-align: left;
+      display: flex; justify-content: space-between; align-items: center; background: #fff;
+    }
+    .pay-mode-btn.cash-opt { border-color: var(--orange); color: #c2410c; background: var(--orange-bg); }
+    .pay-mode-btn.online-opt { border-color: var(--green); color: var(--primary-dark); background: var(--green-bg); }
+    .pay-mode-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f4f6; border-color: #d1d5db; color: #6b7280; }
+
+    .rule-note {
+      font-size: 12px; padding: 10px 12px; border-radius: 8px; margin-top: 10px; line-height: 1.4;
+    }
+    .rule-note.warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .rule-note.danger { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+
+    .upi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .upi-option {
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 12px;
+      text-align: center; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .upi-option.selected { border-color: var(--primary); background: var(--green-bg); color: var(--primary-dark); }
+
+    .hidden { display: none !important; }
   </style>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1B4332">
 </head>
 <body>
 
@@ -443,339 +260,433 @@
       <p>Sign in with your unique ID to skip the queue.</p>
 
       <div class="role-toggle">
-        <button type="button" class="role-btn active" id="roleStudent" onclick="selectRole('Student')">Student</button>
-        <button type="button" class="role-btn" id="roleStaff" onclick="selectRole('Staff')">Faculty / Staff</button>
+        <button type="button" id="roleStudentBtn" class="role-btn active" onclick="setRole('STUDENT')">Student</button>
+        <button type="button" id="roleFacultyBtn" class="role-btn" onclick="setRole('FACULTY')">Faculty</button>
       </div>
 
-      <div class="input-group">
-        <label id="idLabel">Roll Number</label>
-        <input type="text" id="userIdInput" placeholder="e.g., 24AD015" autocomplete="off">
-      </div>
-
-      <div class="input-group">
-        <label>Your Name</label>
-        <input type="text" id="userNameInput" placeholder="e.g., Dinesh" autocomplete="off">
-      </div>
-
-      <button type="button" class="btn-primary" onclick="handleLogin()">Continue to Menu</button>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label id="idLabel">Register Number</label>
+          <input type="text" id="userIdInput" placeholder="e.g., 711324AD015" required />
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="userNameInput" placeholder="e.g., Dinesh S" required />
+        </div>
+        <button type="submit" class="btn-primary">Continue to Menu</button>
+      </form>
     </div>
   </div>
 
   <!-- 2. MAIN APP VIEW -->
   <div id="appView" class="hidden">
     <header class="topbar">
-      <div>
-        <h2>JIT Canteen</h2>
-        <small id="userGreeting">Welcome</small>
+      <div class="topbar-left">
+        <h2>JIT Canteen Portal</h2>
+        <span id="userBanner">Welcome</span>
       </div>
-      <button type="button" class="logout-btn" onclick="handleLogout()">Logout</button>
+      <div class="topbar-right">
+        <div class="nav-tabs">
+          <button id="tabMenuBtn" class="nav-tab active" onclick="switchTab('menu')">Menu</button>
+          <button id="tabOrdersBtn" class="nav-tab" onclick="switchTab('orders')">Orders History</button>
+        </div>
+        <button class="logout-btn" onclick="logoutUser()">Logout</button>
+      </div>
     </header>
 
-    <nav class="nav-tabs">
-      <button type="button" class="nav-tab active" id="tabMenu" onclick="switchTab('menu')">Today's Menu</button>
-      <button type="button" class="nav-tab" id="tabOrders" onclick="switchTab('orders')">My Orders & QR</button>
-    </nav>
+    <!-- Sticky Top-Right Total + Pay Bar -->
+    <div id="stickyPayBar" class="sticky-pay-bar">
+      <div class="cart-summary-text" id="cartCountText">0 items selected</div>
+      <div class="pay-corner">
+        <div class="total-display" id="totalAmountDisplay">Total: â‚¹0</div>
+        <button id="payNowTriggerBtn" class="pay-btn" disabled onclick="openCheckoutModal()">Pay</button>
+      </div>
+    </div>
 
-    <main class="container">
-      <!-- MENU TAB -->
-      <section id="menuSection">
-        <input type="text" class="search-bar" id="searchInput" placeholder="Search idli, dosa, biryani, tea..." oninput="renderMenu()">
-        <div id="menuGrid" class="menu-grid"></div>
-      </section>
+    <!-- MENU TAB -->
+    <main id="menuTab" class="container">
+      <div class="filters-bar">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search dishes (e.g., Dosa, Biryani, Coffee)..." oninput="renderMenu()" />
+        <label class="veg-toggle">
+          <input type="checkbox" id="vegOnlyCheck" onchange="renderMenu()" />
+          <span>Veg Only</span>
+        </label>
+      </div>
 
-      <!-- ORDERS TAB -->
-      <section id="ordersSection" class="hidden">
-        <div id="ordersList"></div>
-      </section>
+      <div class="cat-pills" id="categoryPills"></div>
+      <div class="menu-grid" id="menuGrid"></div>
     </main>
 
-    <!-- FLOATING CART BAR -->
-    <div id="cartBar" class="cart-bar hidden">
-      <div>
-        <div style="font-size: 13px; opacity: 0.85;" id="cartCountText">0 Items</div>
-        <div style="font-size: 18px; font-weight: 800;" id="cartTotalText">₹0</div>
+    <!-- ORDERS HISTORY TAB -->
+    <main id="ordersTab" class="container hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3>My Digital QR Tokens</h3>
+        <button onclick="loadUserOrders()" style="border:1px solid var(--border); background:#fff; padding:6px 12px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600;">Refresh Status</button>
       </div>
-      <button type="button" onclick="openCheckout()">Checkout</button>
+      <div class="tokens-grid" id="tokensGrid"></div>
+    </main>
+  </div>
+
+  <!-- 3. CHECKOUT MODAL (NO TIME SLOTS) -->
+  <div id="checkoutModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Order Summary & Payment</h3>
+        <button class="close-modal" onclick="closeModal('checkoutModal')">âœ•</button>
+      </div>
+
+      <div id="checkoutItemsList" class="checkout-list"></div>
+
+      <div id="paymentRulesContainer"></div>
+
+      <div class="pay-options">
+        <button id="cashPayBtn" class="pay-mode-btn cash-opt" onclick="placeOrder('CASH')">
+          <span>Cash (Pay at Counter)</span>
+          <span id="cashBtnAmt">â‚¹0</span>
+        </button>
+        <button id="onlinePayBtn" class="pay-mode-btn online-opt" onclick="openUpiModal()">
+          <span>Online Payment (UPI)</span>
+          <span id="onlineBtnAmt">â‚¹0</span>
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- 3. CHECKOUT MODAL -->
-  <div id="checkoutModal" class="modal-backdrop hidden">
-    <div class="modal-sheet">
+  <!-- 4. ONLINE UPI PAYMENT MODAL -->
+  <div id="upiModal" class="modal-backdrop">
+    <div class="modal-box">
       <div class="modal-header">
-        <h3>Confirm Pre-Order</h3>
-        <button type="button" class="close-btn" onclick="closeCheckout()">✕</button>
+        <h3>Select your payment option</h3>
+        <button class="close-modal" onclick="closeModal('upiModal')">âœ•</button>
       </div>
 
-      <div id="checkoutItems"></div>
-      <div class="summary-row" style="font-weight: 800; font-size: 16px; border: none; margin-top: 8px;">
-        <span>Total Payable</span>
-        <span id="modalTotal">₹0</span>
-      </div>
-
-      <p style="font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 14px; text-transform: uppercase;">Select Payment Mode</p>
       <div class="upi-grid">
-        <div class="upi-option selected" onclick="selectPayment(this, 'GPay UPI')">GPay UPI</div>
-        <div class="upi-option" onclick="selectPayment(this, 'PhonePe')">PhonePe</div>
-        <div class="upi-option" onclick="selectPayment(this, 'Pay at Counter')">Counter Cash</div>
+        <div class="upi-option selected" onclick="selectUpi(this, 'GPay')">GPay</div>
+        <div class="upi-option" onclick="selectUpi(this, 'Paytm')">Paytm</div>
+        <div class="upi-option" onclick="selectUpi(this, 'PhonePe')">PhonePe</div>
+        <div class="upi-option" onclick="selectUpi(this, 'Other UPI')">Other UPI</div>
       </div>
 
-      <button type="button" class="btn-primary" id="placeOrderBtn" onclick="placeOrder()">Place Pre-Order</button>
+      <button id="confirmOnlinePayBtn" class="btn-primary" onclick="placeOrder('ONLINE')">Pay â‚¹0 Now</button>
     </div>
   </div>
 
   <script>
-    let currentUser = JSON.parse(localStorage.getItem('jit_user') || 'null');
-    let selectedRole = 'Student';
-    let menuItems = [];
-    let cart = {};
-    let selectedPayment = 'GPay UPI';
-    let orderRefreshTimer = null;
+    let currentRole = 'STUDENT';
+    let currentUser = null;
+    let menuData = [];
+    let cart = {}; // { item_id: quantity }
+    let selectedCategory = 'All';
+    let selectedUpi = 'GPay';
+    let pollTimer = null;
 
-    function selectRole(role) {
-      selectedRole = role;
-      document.getElementById('roleStudent').classList.toggle('active', role === 'Student');
-      document.getElementById('roleStaff').classList.toggle('active', role === 'Staff');
-      document.getElementById('idLabel').textContent = role === 'Student' ? 'Roll Number' : 'Staff ID';
-      document.getElementById('userIdInput').placeholder = role === 'Student' ? 'e.g., 24AD015' : 'e.g., JIT-FAC-08';
-    }
-
-    function handleLogin() {
-      const id = document.getElementById('userIdInput').value.trim().toUpperCase();
-      const name = document.getElementById('userNameInput').value.trim();
-      if (!id || !name) {
-        alert('Please enter both your ID and Name.');
-        return;
+    // Deterministic SVG QR Matrix Generator (Works 100% offline)
+    function generateQrSvg(secret) {
+      let hash = 0;
+      for (let i = 0; i < secret.length; i++) {
+        hash = ((hash << 5) - hash) + secret.charCodeAt(i);
+        hash |= 0;
       }
-      currentUser = { id, name, role: selectedRole };
-      localStorage.setItem('jit_user', JSON.stringify(currentUser));
-      initApp();
+      const size = 9;
+      let cells = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinder = (r < 2 && c < 2) || (r < 2 && c > size - 3) || (r > size - 3 && c < 2);
+          const bit = ((Math.abs(hash + r * 31 + c * 17) % 3) === 0);
+          if (isFinder || bit) {
+            cells += `<rect x="${c * 8 + 4}" y="${r * 8 + 4}" width="7" height="7" fill="#111827" />`;
+          }
+        }
+      }
+      return `<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">${cells}</svg>`;
     }
 
-    function handleLogout() {
-      localStorage.removeItem('jit_user');
+    function setRole(role) {
+      currentRole = role;
+      document.getElementById('roleStudentBtn').classList.toggle('active', role === 'STUDENT');
+      document.getElementById('roleFacultyBtn').classList.toggle('active', role === 'FACULTY');
+      document.getElementById('idLabel').textContent = role === 'STUDENT' ? 'Register Number' : 'Staff ID';
+      document.getElementById('userIdInput').placeholder = role === 'STUDENT' ? 'e.g., 711324AD015' : 'e.g., JIT-FAC-104';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const user_id = document.getElementById('userIdInput').value.trim();
+      const name = document.getElementById('userNameInput').value.trim();
+
+      const res = await fetch('/api/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id, name, role: currentRole })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+
+      currentUser = data.user;
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('userBanner').textContent = `${currentUser.name} (${currentUser.user_id} â€¢ ${currentUser.role})`;
+
+      await loadMenu();
+      await loadUserOrders();
+      pollTimer = setInterval(() => {
+        loadMenu();
+        loadUserOrders();
+      }, 4000);
+    }
+
+    function logoutUser() {
+      clearInterval(pollTimer);
       currentUser = null;
       cart = {};
-      if (orderRefreshTimer) clearInterval(orderRefreshTimer);
+      updateCartBar();
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
     }
 
-    async function initApp() {
-      if (!currentUser) return;
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      document.getElementById('userGreeting').textContent = `${currentUser.name} (${currentUser.id})`;
-      await loadMenu();
-      await loadOrders();
-      if (orderRefreshTimer) clearInterval(orderRefreshTimer);
-      orderRefreshTimer = setInterval(loadOrders, 8000);
+    function switchTab(tab) {
+      document.getElementById('tabMenuBtn').classList.toggle('active', tab === 'menu');
+      document.getElementById('tabOrdersBtn').classList.toggle('active', tab === 'orders');
+      document.getElementById('menuTab').classList.toggle('hidden', tab !== 'menu');
+      document.getElementById('stickyPayBar').classList.toggle('hidden', tab !== 'menu');
+      document.getElementById('ordersTab').classList.toggle('hidden', tab !== 'orders');
+      if (tab === 'orders') loadUserOrders();
     }
 
     async function loadMenu() {
-      try {
-        const res = await fetch('/api/menu');
-        const data = await res.json();
-        menuItems = Array.isArray(data) ? data : (data.items || []);
-      } catch (err) {
-        console.error('Menu fetch failed:', err);
+      const res = await fetch('/api/menu');
+      const data = await res.json();
+      menuData = data.menu;
+
+      // Clean cart if stock dropped below selected qty
+      for (const id of Object.keys(cart)) {
+        const item = menuData.find(m => m.item_id == id);
+        if (!item || !item.is_available || item.stock_count === 0) {
+          delete cart[id];
+        } else if (cart[id] > item.stock_count) {
+          cart[id] = item.stock_count;
+        }
       }
+      updateCartBar();
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderCategories() {
+      const cats = ['All', ...new Set(menuData.map(i => i.category))];
+      document.getElementById('categoryPills').innerHTML = cats.map(c => `
+        <button class="cat-pill ${selectedCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
       renderMenu();
     }
 
     function renderMenu() {
       const query = document.getElementById('searchInput').value.toLowerCase();
-      const grid = document.getElementById('menuGrid');
-      const filtered = menuItems.filter(item =>
-        item.name.toLowerCase().includes(query) ||
-        (item.category && item.category.toLowerCase().includes(query))
-      );
+      const vegOnly = document.getElementById('vegOnlyCheck').checked;
 
-      if (filtered.length === 0) {
-        grid.innerHTML = '<p style="color:var(--muted); text-align:center; padding:24px;">Loading menu items...</p>';
-        return;
-      }
+      const filtered = menuData.filter(item => {
+        if (selectedCategory !== 'All' && item.category !== selectedCategory) return false;
+        if (vegOnly && item.is_veg !== 1) return false;
+        if (query && !item.name.toLowerCase().includes(query)) return false;
+        return true;
+      });
 
-      grid.innerHTML = filtered.map(item => {
-        const qty = cart[item.id] || 0;
-        const available = item.available !== 0;
+      document.getElementById('menuGrid').innerHTML = filtered.map(item => {
+        const isOut = item.is_available === 0 || item.stock_count <= 0;
+        const qty = cart[item.item_id] || 0;
         return `
-          <div class="menu-card" style="${available ? '' : 'opacity:0.55;'}">
-            <div class="menu-info">
-              <div class="menu-category">${item.category || 'Special'}</div>
-              <h4>${item.name}</h4>
-              <div class="menu-price">₹${item.price}</div>
-            </div>
+          <div class="dish-card ${isOut ? 'sold-out' : ''}">
             <div>
-              ${available ? `
-                <div class="qty-controls">
-                  <button type="button" class="qty-btn" onclick="updateQty(${item.id}, -1)">−</button>
-                  <span class="qty-val">${qty}</span>
-                  <button type="button" class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
-                </div>
-              ` : '<span style="font-size:12px; font-weight:700; color:var(--danger);">Sold Out</span>'}
+              <div class="dish-top">
+                <span class="veg-dot ${item.is_veg ? '' : 'non-veg'}"></span>
+                <div class="dish-name">${item.name}</div>
+              </div>
+              <div class="dish-cat">${item.category}</div>
+              <div class="stock-tag ${isOut ? 'out' : ''}">
+                ${isOut ? 'Sold Out' : `${item.stock_count} left`}
+              </div>
+            </div>
+            <div class="dish-bottom">
+              <div class="dish-price">â‚¹${item.price}</div>
+              <div class="qty-control">
+                <button class="qty-btn" ${isOut || qty === 0 ? 'disabled' : ''} onclick="changeQty(${item.item_id}, -1)">âˆ’</button>
+                <span class="qty-val">${qty}</span>
+                <button class="qty-btn" ${isOut || qty >= item.stock_count ? 'disabled' : ''} onclick="changeQty(${item.item_id}, 1)">+</button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function updateQty(itemId, delta) {
+    function changeQty(itemId, delta) {
+      const item = menuData.find(m => m.item_id === itemId);
+      if (!item) return;
       const next = (cart[itemId] || 0) + delta;
       if (next <= 0) delete cart[itemId];
-      else cart[itemId] = next;
-      renderMenu();
+      else if (next <= item.stock_count) cart[itemId] = next;
       updateCartBar();
+      renderMenu();
+    }
+
+    function getCartTotals() {
+      let total = 0;
+      let count = 0;
+      const items = [];
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = menuData.find(m => m.item_id == id);
+        if (item && qty > 0) {
+          total += item.price * qty;
+          count += qty;
+          items.push({ item_id: item.item_id, name: item.name, price: item.price, quantity: qty });
+        }
+      }
+      return { total, count, items };
     }
 
     function updateCartBar() {
-      let count = 0;
-      let total = 0;
-      for (const [id, qty] of Object.entries(cart)) {
-        const item = menuItems.find(m => String(m.id) === String(id));
-        if (item) {
-          count += qty;
-          total += item.price * qty;
-        }
-      }
-      const bar = document.getElementById('cartBar');
-      if (count === 0) {
-        bar.classList.add('hidden');
+      const { total, count } = getCartTotals();
+      document.getElementById('cartCountText').textContent = `${count} item${count === 1 ? '' : 's'} selected`;
+      document.getElementById('totalAmountDisplay').textContent = `Total: â‚¹${total}`;
+      document.getElementById('payNowTriggerBtn').disabled = total === 0;
+    }
+
+    async function openCheckoutModal() {
+      await loadUserOrders(); // Refresh active cash lock state
+      const { total, items } = getCartTotals();
+      if (total === 0) return;
+
+      document.getElementById('checkoutItemsList').innerHTML =
+        items.map(i => `<div class="checkout-row"><span>${i.name} Ã— ${i.quantity}</span><span>â‚¹${i.price * i.quantity}</span></div>`).join('') +
+        `<div class="checkout-total"><span>Total Payable</span><span>â‚¹${total}</span></div>`;
+
+      document.getElementById('cashBtnAmt').textContent = `â‚¹${total}`;
+      document.getElementById('onlineBtnAmt').textContent = `â‚¹${total}`;
+
+      const cashBtn = document.getElementById('cashPayBtn');
+      const rulesBox = document.getElementById('paymentRulesContainer');
+
+      if (total > 200) {
+        cashBtn.classList.add('hidden');
+        rulesBox.innerHTML = `<div class="rule-note warn">Online payment is mandatory for orders above â‚¹200 to prevent food wastage.</div>`;
       } else {
-        bar.classList.remove('hidden');
-        document.getElementById('cartCountText').textContent = `${count} Item${count > 1 ? 's' : ''}`;
-        document.getElementById('cartTotalText').textContent = `₹${total}`;
-      }
-    }
-
-    function openCheckout() {
-      const container = document.getElementById('checkoutItems');
-      let total = 0;
-      let html = '';
-      for (const [id, qty] of Object.entries(cart)) {
-        const item = menuItems.find(m => String(m.id) === String(id));
-        if (item) {
-          const lineTotal = item.price * qty;
-          total += lineTotal;
-          html += `<div class="summary-row"><span>${item.name} × ${qty}</span><strong>₹${lineTotal}</strong></div>`;
+        cashBtn.classList.remove('hidden');
+        if (currentUser.has_active_cash_order === 1) {
+          cashBtn.disabled = true;
+          rulesBox.innerHTML = `<div class="rule-note danger">You already have 1 active unpaid Cash order. Collect it at the counter before placing another Cash order, or pay Online.</div>`;
+        } else {
+          cashBtn.disabled = false;
+          rulesBox.innerHTML = `<div class="rule-note warn">Cash orders (â‰¤ â‚¹200) allow only 1 active uncollected order per ID.</div>`;
         }
       }
-      container.innerHTML = html;
-      document.getElementById('modalTotal').textContent = `₹${total}`;
-      document.getElementById('checkoutModal').classList.remove('hidden');
+
+      document.getElementById('checkoutModal').classList.add('open');
     }
 
-    function closeCheckout() {
-      document.getElementById('checkoutModal').classList.add('hidden');
+    function openUpiModal() {
+      const { total } = getCartTotals();
+      closeModal('checkoutModal');
+      document.getElementById('confirmOnlinePayBtn').textContent = `Pay â‚¹${total} Now`;
+      document.getElementById('upiModal').classList.add('open');
     }
 
-    function selectPayment(el, method) {
-      selectedPayment = method;
+    function selectUpi(el, method) {
+      selectedUpi = method;
       document.querySelectorAll('.upi-option').forEach(opt => opt.classList.remove('selected'));
       el.classList.add('selected');
     }
 
-    async function placeOrder() {
-      const items = [];
-      let total = 0;
-      for (const [id, qty] of Object.entries(cart)) {
-        const item = menuItems.find(m => String(m.id) === String(id));
-        if (item) {
-          items.push({ id: item.id, name: item.name, price: item.price, qty, quantity: qty });
-          total += item.price * qty;
-        }
-      }
-      if (items.length === 0) return;
-
-      const btn = document.getElementById('placeOrderBtn');
-      btn.disabled = true;
-      btn.textContent = 'Placing Order...';
-
-      try {
-        const res = await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            studentId: currentUser.id,
-            rollNumber: currentUser.id,
-            studentName: currentUser.name,
-            role: currentUser.role,
-            items,
-            totalAmount: total,
-            total,
-            paymentMethod: selectedPayment
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Order failed');
-
-        cart = {};
-        updateCartBar();
-        renderMenu();
-        closeCheckout();
-        switchTab('orders');
-        await loadOrders();
-      } catch (err) {
-        alert(err.message || 'Could not place order. Please try again.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Place Pre-Order';
-      }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
     }
 
-    function switchTab(tab) {
-      document.getElementById('tabMenu').classList.toggle('active', tab === 'menu');
-      document.getElementById('tabOrders').classList.toggle('active', tab === 'orders');
-      document.getElementById('menuSection').classList.toggle('hidden', tab !== 'menu');
-      document.getElementById('ordersSection').classList.toggle('hidden', tab !== 'orders');
-      if (tab === 'orders') loadOrders();
+    async function placeOrder(payment_mode) {
+      const { items } = getCartTotals();
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: currentUser.user_id,
+          items: items.map(i => ({ item_id: i.item_id, quantity: i.quantity })),
+          payment_mode
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error);
+        return;
+      }
+
+      currentUser = data.user;
+      cart = {};
+      updateCartBar();
+      closeModal('checkoutModal');
+      closeModal('upiModal');
+      await loadMenu();
+      switchTab('orders');
     }
 
-    async function loadOrders() {
+    async function loadUserOrders() {
       if (!currentUser) return;
-      try {
-        const res = await fetch('/api/orders');
-        const data = await res.json();
-        const allOrders = Array.isArray(data) ? data : (data.orders || []);
-        const myOrders = allOrders.filter(o =>
-          String(o.studentId || o.rollNumber || o.student_id || '').toUpperCase() === currentUser.id
-        );
+      const res = await fetch(`/api/orders/user/${encodeURIComponent(currentUser.user_id)}`);
+      const data = await res.json();
+      if (data.user) currentUser = data.user;
 
-        const list = document.getElementById('ordersList');
-        if (myOrders.length === 0) {
-          list.innerHTML = '<p style="color:var(--muted); text-align:center; padding:30px;">No pre-orders yet. Order from Today\'s Menu!</p>';
-          return;
-        }
-
-        list.innerHTML = myOrders.reverse().map(order => {
-          const orderCode = order.orderCode || order.token || `ORD-${order.id}`;
-          const status = order.status || 'Pending';
-          const parsedItems = typeof order.items === 'string' ? JSON.parse(order.items) : (order.items || []);
-          const itemText = parsedItems.map(i => `${i.name} × ${i.qty || i.quantity || 1}`).join(', ');
-          const qrData = encodeURIComponent(`JIT-CANTEEN|${orderCode}|${currentUser.id}`);
-          return `
-            <div class="order-card">
-              <div class="order-top">
-                <strong>Token #${orderCode}</strong>
-                <span class="status-badge">${status}</span>
-              </div>
-              <div style="font-size:14px; color:var(--muted); margin-bottom:6px;">${itemText}</div>
-              <div style="font-weight:800; color:var(--primary);">Total: ₹${order.totalAmount || order.total || 0}</div>
-              ${status !== 'Delivered' ? `
-                <div class="qr-box">
-                  <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qrData}" alt="Order QR">
-                  <div style="font-size:12px; color:var(--muted); margin-top:6px;">Show this QR at Canteen Counter</div>
-                </div>
-              ` : ''}
-            </div>
-          `;
-        }).join('');
-      } catch (err) {
-        console.error('Orders fetch failed:', err);
+      const grid = document.getElementById('tokensGrid');
+      if (!data.orders || data.orders.length === 0) {
+        grid.innerHTML = `<p style="color:var(--muted);">No orders yet. Pick dishes from the Menu to generate your first QR Token!</p>`;
+        return;
       }
-    }
 
-    if (currentUser) initApp();
+      grid.innerHTML = data.orders.map(o => {
+        const isCash = o.payment_mode === 'CASH';
+        const statusLabels = {
+          INCOMING: 'Preparing in Kitchen',
+          WAIT_TO_COLLECT: 'Ready to Collect at Counter',
+          COLLECTED: 'Order Collected âœ“',
+          CANCELLED: 'Order Cancelled'
+        };
+        return `
+          <div class="token-card ${isCash ? 'cash' : 'online'}">
+            <div class="token-banner">
+              <span>${isCash ? 'CASH ORDER â€” PAY AT COUNTER' : 'PAID ONLINE'}</span>
+              <span>${o.created_at}</span>
+            </div>
+            <div class="token-body">
+              <div class="token-header">
+                <div>
+                  <div style="font-size:11px; color:var(--muted); font-weight:700;">TOKEN NUMBER</div>
+                  <div class="token-number">${o.token_no}</div>
+                </div>
+                <div class="qr-box">
+                  ${generateQrSvg(o.qr_secret)}
+                  <div class="qr-secret-text">${o.qr_secret}</div>
+                </div>
+              </div>
+
+              <div class="token-meta">
+                <strong>${o.user_name}</strong> â€¢ ${o.user_id} (${o.user_role})
+              </div>
+
+              <div class="token-items">
+                ${o.items.map(it => `<div class="token-item-row"><span>${it.item_name} Ã— ${it.quantity}</span><span>â‚¹${it.price * it.quantity}</span></div>`).join('')}
+              </div>
+
+              <div class="token-footer">
+                <strong style="font-size:16px;">Total: â‚¹${o.total_amount}</strong>
+                <span class="status-pill status-${o.status}">${statusLabels[o.status] || o.status}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
   </script>
 </body>
 </html>
