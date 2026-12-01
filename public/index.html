@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JIT Canteen — Student & Faculty Pre-Order</title>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-light: #dcfce7;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --orange: #f97316;
+      --orange-bg: #fff7ed;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Login Screen */
+    .login-wrapper {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, #14532d 0%, #15803d 100%);
+    }
+    .login-card {
+      background: var(--card); width: 100%; max-width: 420px; border-radius: 16px;
+      padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .brand-badge {
+      display: inline-block; background: var(--primary-light); color: var(--primary-dark);
+      font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 99px; margin-bottom: 10px;
+    }
+    .login-card h1 { font-size: 22px; margin-bottom: 4px; color: var(--text); }
+    .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    .role-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; background: #f3f4f6;
+      padding: 4px; border-radius: 10px; margin-bottom: 18px;
+    }
+    .role-btn {
+      border: none; background: transparent; padding: 10px; border-radius: 8px;
+      font-weight: 600; font-size: 14px; cursor: pointer; color: var(--muted); transition: 0.2s;
+    }
+    .role-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 14px; outline: none; transition: 0.2s;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+
+    .btn-primary {
+      width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px;
+      border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
+
+    /* App Header */
+    .topbar {
+      background: var(--primary-dark); color: #fff; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .topbar-left h2 { font-size: 17px; font-weight: 700; }
+    .topbar-left span { font-size: 12px; opacity: 0.85; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-tab {
+      background: rgba(255,255,255,0.12); color: #fff; border: none; padding: 8px 14px;
+      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .nav-tab.active { background: #fff; color: var(--primary-dark); }
+
+    .logout-btn {
+      background: rgba(220,38,38,0.85); color: #fff; border: none; padding: 8px 12px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Sticky Cart / Pay Bar */
+    .sticky-pay-bar {
+      position: sticky; top: 62px; z-index: 35; background: #ffffff;
+      border-bottom: 1px solid var(--border); padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .cart-summary-text { font-size: 13px; color: var(--muted); }
+    .pay-corner { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+    .total-display { font-size: 18px; font-weight: 800; color: var(--primary-dark); }
+    .pay-btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 22px;
+      border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .pay-btn:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+    .pay-btn:disabled { background: #d1d5db; color: #6b7280; cursor: not-allowed; }
+
+    /* Main Container */
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px; }
+
+    /* Filters */
+    .filters-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      justify-content: space-between; margin-bottom: 18px;
+    }
+    .search-input {
+      flex: 1; min-width: 220px; padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; background: #fff; outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
+    .veg-toggle {
+      display: flex; align-items: center; gap: 8px; background: #fff; padding: 9px 14px;
+      border-radius: 10px; border: 1.5px solid var(--border); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .cat-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; }
+    .cat-pill {
+      border: 1.5px solid var(--border); background: #fff; padding: 7px 14px;
+      border-radius: 99px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Menu Grid */
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .dish-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: 0.2s;
+    }
+    .dish-card.sold-out { opacity: 0.55; background: #f9fafb; }
+    .dish-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .veg-dot {
+      width: 14px; height: 14px; border: 2px solid #16a34a; border-radius: 3px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 3px;
+    }
+    .veg-dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
+    .veg-dot.non-veg { border-color: #dc2626; }
+    .veg-dot.non-veg::after { background: #dc2626; }
+
+    .dish-name { font-size: 15px; font-weight: 700; flex: 1; }
+    .dish-cat { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+    .dish-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .dish-price { font-size: 16px; font-weight: 800; color: var(--text); }
+    .stock-tag { font-size: 11px; font-weight: 600; color: var(--primary); }
+    .stock-tag.out { color: var(--red); }
+
+    .qty-control {
+      display: inline-flex; align-items: center; border: 1.5px solid var(--primary);
+      border-radius: 8px; overflow: hidden; background: var(--green-bg);
+    }
+    .qty-btn {
+      border: none; background: transparent; color: var(--primary-dark); font-weight: 800;
+      font-size: 16px; width: 30px; height: 30px; cursor: pointer;
+    }
+    .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .qty-val { font-size: 14px; font-weight: 700; min-width: 24px; text-align: center; }
+
+    /* Tokens / Orders History */
+    .tokens-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
+    .token-card {
+      background: #fff; border-radius: 16px; border: 2px solid var(--border);
+      overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    }
+    .token-card.cash { border-color: var(--orange); }
+    .token-card.online { border-color: var(--green); }
+
+    .token-banner {
+      padding: 10px 16px; color: #fff; font-weight: 700; font-size: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .token-card.cash .token-banner { background: var(--orange); }
+    .token-card.online .token-banner { background: var(--green); }
+
+    .token-body { padding: 16px; }
+    .token-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .token-number { font-size: 24px; font-weight: 900; letter-spacing: 0.5px; }
+    .qr-box {
+      border: 1.5px solid var(--border); padding: 6px; border-radius: 10px;
+      background: #fff; text-align: center;
+    }
+    .qr-secret-text { font-size: 9px; font-family: monospace; color: var(--muted); margin-top: 2px; }
+
+    .token-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+    .token-items {
+      border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border);
+      padding: 10px 0; margin: 10px 0; font-size: 13px;
+    }
+    .token-item-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .token-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .status-pill {
+      padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    }
+    .status-INCOMING { background: #fef3c7; color: #b45309; }
+    .status-WAIT_TO_COLLECT { background: #dbeafe; color: #1d4ed8; }
+    .status-COLLECTED { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
+    .status-CANCELLED { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 440px; border-radius: 16px;
+      padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-modal { border: none; background: #f3f4f6; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: 700; }
+
+    .checkout-list { background: #f9fafb; border-radius: 10px; padding: 12px; margin-bottom: 14px; font-size: 13px; }
+    .checkout-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .checkout-total { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px; }
+
+    .pay-options { display: grid; gap: 10px; margin-top: 14px; }
+    .pay-mode-btn {
+      padding: 13px; border-radius: 10px; border: 2px solid var(--border);
+      font-weight: 700; font-size: 14px; cursor: pointer; text-align: left;
+      display: flex; justify-content: space-between; align-items: center; background: #fff;
+    }
+    .pay-mode-btn.cash-opt { border-color: var(--orange); color: #c2410c; background: var(--orange-bg); }
+    .pay-mode-btn.online-opt { border-color: var(--green); color: var(--primary-dark); background: var(--green-bg); }
+    .pay-mode-btn:disabled { opacity: 0.45; cursor: not-allowed; background: #f3f4f6; border-color: #d1d5db; color: #6b7280; }
+
+    .rule-note {
+      font-size: 12px; padding: 10px 12px; border-radius: 8px; margin-top: 10px; line-height: 1.4;
+    }
+    .rule-note.warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .rule-note.danger { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+
+    .upi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .upi-option {
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 12px;
+      text-align: center; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .upi-option.selected { border-color: var(--primary); background: var(--green-bg); color: var(--primary-dark); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LOGIN SCREEN -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <span class="brand-badge">JANSONS INSTITUTE OF TECHNOLOGY</span>
+      <h1>Canteen Pre-Order</h1>
+      <p>Sign in with your unique ID to skip the queue.</p>
+
+      <div class="role-toggle">
+        <button type="button" id="roleStudentBtn" class="role-btn active" onclick="setRole('STUDENT')">Student</button>
+        <button type="button" id="roleFacultyBtn" class="role-btn" onclick="setRole('FACULTY')">Faculty</button>
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label id="idLabel">Register Number</label>
+          <input type="text" id="userIdInput" placeholder="e.g., 711324AD015" required />
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="userNameInput" placeholder="e.g., Dinesh S" required />
+        </div>
+        <button type="submit" class="btn-primary">Continue to Menu</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. MAIN APP VIEW -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2>JIT Canteen Portal</h2>
+        <span id="userBanner">Welcome</span>
+      </div>
+      <div class="topbar-right">
+        <div class="nav-tabs">
+          <button id="tabMenuBtn" class="nav-tab active" onclick="switchTab('menu')">Menu</button>
+          <button id="tabOrdersBtn" class="nav-tab" onclick="switchTab('orders')">Orders History</button>
+        </div>
+        <button class="logout-btn" onclick="logoutUser()">Logout</button>
+      </div>
+    </header>
+
+    <!-- Sticky Top-Right Total + Pay Bar -->
+    <div id="stickyPayBar" class="sticky-pay-bar">
+      <div class="cart-summary-text" id="cartCountText">0 items selected</div>
+      <div class="pay-corner">
+        <div class="total-display" id="totalAmountDisplay">Total: ₹0</div>
+        <button id="payNowTriggerBtn" class="pay-btn" disabled onclick="openCheckoutModal()">Pay</button>
+      </div>
+    </div>
+
+    <!-- MENU TAB -->
+    <main id="menuTab" class="container">
+      <div class="filters-bar">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search dishes (e.g., Dosa, Biryani, Coffee)..." oninput="renderMenu()" />
+        <label class="veg-toggle">
+          <input type="checkbox" id="vegOnlyCheck" onchange="renderMenu()" />
+          <span>Veg Only</span>
+        </label>
+      </div>
+
+      <div class="cat-pills" id="categoryPills"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </main>
+
+    <!-- ORDERS HISTORY TAB -->
+    <main id="ordersTab" class="container hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3>My Digital QR Tokens</h3>
+        <button onclick="loadUserOrders()" style="border:1px solid var(--border); background:#fff; padding:6px 12px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600;">Refresh Status</button>
+      </div>
+      <div class="tokens-grid" id="tokensGrid"></div>
+    </main>
+  </div>
+
+  <!-- 3. CHECKOUT MODAL (NO TIME SLOTS) -->
+  <div id="checkoutModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Order Summary & Payment</h3>
+        <button class="close-modal" onclick="closeModal('checkoutModal')">✕</button>
+      </div>
+
+      <div id="checkoutItemsList" class="checkout-list"></div>
+
+      <div id="paymentRulesContainer"></div>
+
+      <div class="pay-options">
+        <button id="cashPayBtn" class="pay-mode-btn cash-opt" onclick="placeOrder('CASH')">
+          <span>Cash (Pay at Counter)</span>
+          <span id="cashBtnAmt">₹0</span>
+        </button>
+        <button id="onlinePayBtn" class="pay-mode-btn online-opt" onclick="openUpiModal()">
+          <span>Online Payment (UPI)</span>
+          <span id="onlineBtnAmt">₹0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ONLINE UPI PAYMENT MODAL -->
+  <div id="upiModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Select your payment option</h3>
+        <button class="close-modal" onclick="closeModal('upiModal')">✕</button>
+      </div>
+
+      <div class="upi-grid">
+        <div class="upi-option selected" onclick="selectUpi(this, 'GPay')">GPay</div>
+        <div class="upi-option" onclick="selectUpi(this, 'Paytm')">Paytm</div>
+        <div class="upi-option" onclick="selectUpi(this, 'PhonePe')">PhonePe</div>
+        <div class="upi-option" onclick="selectUpi(this, 'Other UPI')">Other UPI</div>
+      </div>
+
+      <button id="confirmOnlinePayBtn" class="btn-primary" onclick="placeOrder('ONLINE')">Pay ₹0 Now</button>
+    </div>
+  </div>
+
+  <script>
+    let currentRole = 'STUDENT';
+    let currentUser = null;
+    let menuData = [];
+    let cart = {}; // { item_id: quantity }
+    let selectedCategory = 'All';
+    let selectedUpi = 'GPay';
+    let pollTimer = null;
+
+    // Deterministic SVG QR Matrix Generator (Works 100% offline)
+    function generateQrSvg(secret) {
+      let hash = 0;
+      for (let i = 0; i < secret.length; i++) {
+        hash = ((hash << 5) - hash) + secret.charCodeAt(i);
+        hash |= 0;
+      }
+      const size = 9;
+      let cells = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinder = (r < 2 && c < 2) || (r < 2 && c > size - 3) || (r > size - 3 && c < 2);
+          const bit = ((Math.abs(hash + r * 31 + c * 17) % 3) === 0);
+          if (isFinder || bit) {
+            cells += `<rect x="${c * 8 + 4}" y="${r * 8 + 4}" width="7" height="7" fill="#111827" />`;
+          }
+        }
+      }
+      return `<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">${cells}</svg>`;
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      document.getElementById('roleStudentBtn').classList.toggle('active', role === 'STUDENT');
+      document.getElementById('roleFacultyBtn').classList.toggle('active', role === 'FACULTY');
+      document.getElementById('idLabel').textContent = role === 'STUDENT' ? 'Register Number' : 'Staff ID';
+      document.getElementById('userIdInput').placeholder = role === 'STUDENT' ? 'e.g., 711324AD015' : 'e.g., JIT-FAC-104';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const user_id = document.getElementById('userIdInput').value.trim();
+      const name = document.getElementById('userNameInput').value.trim();
+
+      const res = await fetch('/api/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id, name, role: currentRole })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+
+      currentUser = data.user;
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('userBanner').textContent = `${currentUser.name} (${currentUser.user_id} • ${currentUser.role})`;
+
+      await loadMenu();
+      await loadUserOrders();
+      pollTimer = setInterval(() => {
+        loadMenu();
+        loadUserOrders();
+      }, 4000);
+    }
+
+    function logoutUser() {
+      clearInterval(pollTimer);
+      currentUser = null;
+      cart = {};
+      updateCartBar();
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabMenuBtn').classList.toggle('active', tab === 'menu');
+      document.getElementById('tabOrdersBtn').classList.toggle('active', tab === 'orders');
+      document.getElementById('menuTab').classList.toggle('hidden', tab !== 'menu');
+      document.getElementById('stickyPayBar').classList.toggle('hidden', tab !== 'menu');
+      document.getElementById('ordersTab').classList.toggle('hidden', tab !== 'orders');
+      if (tab === 'orders') loadUserOrders();
+    }
+
+    async function loadMenu() {
+      const res = await fetch('/api/menu');
+      const data = await res.json();
+      menuData = data.menu;
+
+      // Clean cart if stock dropped below selected qty
+      for (const id of Object.keys(cart)) {
+        const item = menuData.find(m => m.item_id == id);
+        if (!item || !item.is_available || item.stock_count === 0) {
+          delete cart[id];
+        } else if (cart[id] > item.stock_count) {
+          cart[id] = item.stock_count;
+        }
+      }
+      updateCartBar();
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderCategories() {
+      const cats = ['All', ...new Set(menuData.map(i => i.category))];
+      document.getElementById('categoryPills').innerHTML = cats.map(c => `
+        <button class="cat-pill ${selectedCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const vegOnly = document.getElementById('vegOnlyCheck').checked;
+
+      const filtered = menuData.filter(item => {
+        if (selectedCategory !== 'All' && item.category !== selectedCategory) return false;
+        if (vegOnly && item.is_veg !== 1) return false;
+        if (query && !item.name.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      document.getElementById('menuGrid').innerHTML = filtered.map(item => {
+        const isOut = item.is_available === 0 || item.stock_count <= 0;
+        const qty = cart[item.item_id] || 0;
+        return `
+          <div class="dish-card ${isOut ? 'sold-out' : ''}">
+            <div>
+              <div class="dish-top">
+                <span class="veg-dot ${item.is_veg ? '' : 'non-veg'}"></span>
+                <div class="dish-name">${item.name}</div>
+              </div>
+              <div class="dish-cat">${item.category}</div>
+              <div class="stock-tag ${isOut ? 'out' : ''}">
+                ${isOut ? 'Sold Out' : `${item.stock_count} left`}
+              </div>
+            </div>
+            <div class="dish-bottom">
+              <div class="dish-price">₹${item.price}</div>
+              <div class="qty-control">
+                <button class="qty-btn" ${isOut || qty === 0 ? 'disabled' : ''} onclick="changeQty(${item.item_id}, -1)">−</button>
+                <span class="qty-val">${qty}</span>
+                <button class="qty-btn" ${isOut || qty >= item.stock_count ? 'disabled' : ''} onclick="changeQty(${item.item_id}, 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeQty(itemId, delta) {
+      const item = menuData.find(m => m.item_id === itemId);
+      if (!item) return;
+      const next = (cart[itemId] || 0) + delta;
+      if (next <= 0) delete cart[itemId];
+      else if (next <= item.stock_count) cart[itemId] = next;
+      updateCartBar();
+      renderMenu();
+    }
+
+    function getCartTotals() {
+      let total = 0;
+      let count = 0;
+      const items = [];
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = menuData.find(m => m.item_id == id);
+        if (item && qty > 0) {
+          total += item.price * qty;
+          count += qty;
+          items.push({ item_id: item.item_id, name: item.name, price: item.price, quantity: qty });
+        }
+      }
+      return { total, count, items };
+    }
+
+    function updateCartBar() {
+      const { total, count } = getCartTotals();
+      document.getElementById('cartCountText').textContent = `${count} item${count === 1 ? '' : 's'} selected`;
+      document.getElementById('totalAmountDisplay').textContent = `Total: ₹${total}`;
+      document.getElementById('payNowTriggerBtn').disabled = total === 0;
+    }
+
+    async function openCheckoutModal() {
+      await loadUserOrders(); // Refresh active cash lock state
+      const { total, items } = getCartTotals();
+      if (total === 0) return;
+
+      document.getElementById('checkoutItemsList').innerHTML =
+        items.map(i => `<div class="checkout-row"><span>${i.name} × ${i.quantity}</span><span>₹${i.price * i.quantity}</span></div>`).join('') +
+        `<div class="checkout-total"><span>Total Payable</span><span>₹${total}</span></div>`;
+
+      document.getElementById('cashBtnAmt').textContent = `₹${total}`;
+      document.getElementById('onlineBtnAmt').textContent = `₹${total}`;
+
+      const cashBtn = document.getElementById('cashPayBtn');
+      const rulesBox = document.getElementById('paymentRulesContainer');
+
+      if (total > 200) {
+        cashBtn.classList.add('hidden');
+        rulesBox.innerHTML = `<div class="rule-note warn">Online payment is mandatory for orders above ₹200 to prevent food wastage.</div>`;
+      } else {
+        cashBtn.classList.remove('hidden');
+        if (currentUser.has_active_cash_order === 1) {
+          cashBtn.disabled = true;
+          rulesBox.innerHTML = `<div class="rule-note danger">You already have 1 active unpaid Cash order. Collect it at the counter before placing another Cash order, or pay Online.</div>`;
+        } else {
+          cashBtn.disabled = false;
+          rulesBox.innerHTML = `<div class="rule-note warn">Cash orders (≤ ₹200) allow only 1 active uncollected order per ID.</div>`;
+        }
+      }
+
+      document.getElementById('checkoutModal').classList.add('open');
+    }
+
+    function openUpiModal() {
+      const { total } = getCartTotals();
+      closeModal('checkoutModal');
+      document.getElementById('confirmOnlinePayBtn').textContent = `Pay ₹${total} Now`;
+      document.getElementById('upiModal').classList.add('open');
+    }
+
+    function selectUpi(el, method) {
+      selectedUpi = method;
+      document.querySelectorAll('.upi-option').forEach(opt => opt.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    async function placeOrder(payment_mode) {
+      const { items } = getCartTotals();
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: currentUser.user_id,
+          items: items.map(i => ({ item_id: i.item_id, quantity: i.quantity })),
+          payment_mode
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error);
+        return;
+      }
+
+      currentUser = data.user;
+      cart = {};
+      updateCartBar();
+      closeModal('checkoutModal');
+      closeModal('upiModal');
+      await loadMenu();
+      switchTab('orders');
+    }
+
+    async function loadUserOrders() {
+      if (!currentUser) return;
+      const res = await fetch(`/api/orders/user/${encodeURIComponent(currentUser.user_id)}`);
+      const data = await res.json();
+      if (data.user) currentUser = data.user;
+
+      const grid = document.getElementById('tokensGrid');
+      if (!data.orders || data.orders.length === 0) {
+        grid.innerHTML = `<p style="color:var(--muted);">No orders yet. Pick dishes from the Menu to generate your first QR Token!</p>`;
+        return;
+      }
+
+      grid.innerHTML = data.orders.map(o => {
+        const isCash = o.payment_mode === 'CASH';
+        const statusLabels = {
+          INCOMING: 'Preparing in Kitchen',
+          WAIT_TO_COLLECT: 'Ready to Collect at Counter',
+          COLLECTED: 'Order Collected ✓',
+          CANCELLED: 'Order Cancelled'
+        };
+        return `
+          <div class="token-card ${isCash ? 'cash' : 'online'}">
+            <div class="token-banner">
+              <span>${isCash ? 'CASH ORDER — PAY AT COUNTER' : 'PAID ONLINE'}</span>
+              <span>${o.created_at}</span>
+            </div>
+            <div class="token-body">
+              <div class="token-header">
+                <div>
+                  <div style="font-size:11px; color:var(--muted); font-weight:700;">TOKEN NUMBER</div>
+                  <div class="token-number">${o.token_no}</div>
+                </div>
+                <div class="qr-box">
+                  ${generateQrSvg(o.qr_secret)}
+                  <div class="qr-secret-text">${o.qr_secret}</div>
+                </div>
+              </div>
+
+              <div class="token-meta">
+                <strong>${o.user_name}</strong> • ${o.user_id} (${o.user_role})
+              </div>
+
+              <div class="token-items">
+                ${o.items.map(it => `<div class="token-item-row"><span>${it.item_name} × ${it.quantity}</span><span>₹${it.price * it.quantity}</span></div>`).join('')}
+              </div>
+
+              <div class="token-footer">
+                <strong style="font-size:16px;">Total: ₹${o.total_amount}</strong>
+                <span class="status-pill status-${o.status}">${statusLabels[o.status] || o.status}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

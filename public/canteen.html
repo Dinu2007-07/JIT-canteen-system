@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JIT Canteen Portal — Counter, Kitchen & Admin</title>
+  <style>
+    :root {
+      --primary: #15803d; --primary-dark: #14532d; --primary-light: #dcfce7;
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+      --orange: #f97316; --orange-bg: #fff7ed; --green: #16a34a; --green-bg: #f0fdf4;
+      --red: #dc2626; --red-bg: #fef2f2; --blue: #2563eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    .auth-wrapper {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #14532d 100%);
+    }
+    .auth-card {
+      background: #fff; width: 100%; max-width: 430px; border-radius: 16px;
+      padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .badge-pill {
+      display: inline-block; background: var(--primary-light); color: var(--primary-dark);
+      font-weight: 700; font-size: 11px; padding: 4px 10px; border-radius: 99px; margin-bottom: 10px;
+    }
+    .auth-card h1 { font-size: 22px; margin-bottom: 6px; }
+    .auth-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.4; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; outline: none;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+
+    .btn {
+      border: none; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+
+    .paused-banner {
+      background: var(--red-bg); border: 1.5px solid #fecaca; color: var(--red);
+      padding: 12px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; font-weight: 600;
+    }
+    .topbar {
+      background: #0f172a; color: #fff; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .lock-pill {
+      background: rgba(22,163,74,0.2); border: 1px solid #4ade80; color: #86efac;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+    }
+    .role-tag { background: #1e293b; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+
+    .verify-bar {
+      background: #fff; border-bottom: 1px solid var(--border); padding: 12px 20px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .verify-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; }
+    .lookup-form { display: flex; gap: 8px; flex: 1; max-width: 380px; }
+    .lookup-form input {
+      flex: 1; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-weight: 600;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .tabs-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      background: #fff; border: 1.5px solid var(--border); padding: 9px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .count-badge { background: rgba(0,0,0,0.12); padding: 2px 7px; border-radius: 99px; font-size: 11px; }
+    .tab-btn.active .count-badge { background: rgba(255,255,255,0.25); }
+
+    .orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .order-card {
+      background: #fff; border-radius: 14px; border: 2px solid var(--border);
+      overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .order-card.cash { border-color: var(--orange); }
+    .order-card.online { border-color: var(--green); }
+    .card-strip {
+      padding: 8px 14px; color: #fff; font-size: 11px; font-weight: 800;
+      display: flex; justify-content: space-between;
+    }
+    .order-card.cash .card-strip { background: var(--orange); }
+    .order-card.online .card-strip { background: var(--green); }
+    .card-body { padding: 14px; }
+    .token-big { font-size: 22px; font-weight: 900; }
+    .items-box {
+      background: #f8fafc; border-radius: 8px; padding: 10px; font-size: 13px;
+      margin: 10px 0; border: 1px solid var(--border);
+    }
+    .item-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .card-actions { display: flex; gap: 8px; padding: 0 14px 14px; }
+    .card-actions .btn { flex: 1; font-size: 13px; }
+
+    .panel-card { background: #fff; border-radius: 14px; border: 1px solid var(--border); padding: 18px; margin-bottom: 20px; overflow-x: auto; }
+    .add-dish-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); }
+    .stock-input { width: 70px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; font-weight: 700; }
+
+    .sales-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+    .stat-card { background: #fff; border-radius: 14px; border: 1px solid var(--border); padding: 18px; }
+    .stat-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 26px; font-weight: 900; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 450px; border-radius: 16px; padding: 22px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { border: none; background: #f1f5f9; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-weight: 700; }
+    .scanner-frame { border: 3px dashed var(--primary); border-radius: 12px; padding: 16px; background: #f0fdf4; text-align: center; margin-bottom: 14px; }
+    .quick-qr-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; }
+    .quick-qr-chip { background: #fff; border: 1px solid var(--primary); color: var(--primary-dark); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .alert-err { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <div id="pausedView" class="auth-wrapper hidden">
+    <div class="auth-card">
+      <span class="badge-pill" style="background:#fee2e2; color:#b91c1c;">SECURITY LOCK ACTIVE</span>
+      <h1>Canteen Login Currently Paused</h1>
+      <p>An active Canteen Counter session is live. Public logins are paused until logout.</p>
+      <div class="paused-banner">Students & Faculty cannot access Canteen Login during live counter hours.</div>
+      <details>
+        <summary style="font-size:13px; font-weight:700; cursor:pointer; color:var(--primary);">Emergency Counter Reset</summary>
+        <form onsubmit="handleCanteenLogin(event, true)" style="margin-top:12px;">
+          <div class="form-group"><label>Master Passkey</label><input type="password" id="resetPasskey" placeholder="JIT-CANTEEN-2026" required /></div>
+          <div class="form-group"><label>4-Digit PIN</label><input type="password" id="resetPin" maxlength="4" placeholder="1122 or 9988" required /></div>
+          <button type="submit" class="btn btn-red" style="width:100%;">Reset Session & Take Over</button>
+        </form>
+      </details>
+    </div>
+  </div>
+
+  <div id="loginView" class="auth-wrapper hidden">
+    <div class="auth-card">
+      <span class="badge-pill">JIT CANTEEN COUNTER & ADMIN</span>
+      <h1>2-Layer Canteen Sign-In</h1>
+      <p>Signing in automatically pauses the Canteen Login screen for all other devices.</p>
+      <form onsubmit="handleCanteenLogin(event, false)">
+        <div class="form-group"><label>Layer 1: Canteen Master Passkey</label><input type="password" id="loginPasskey" value="JIT-CANTEEN-2026" required /></div>
+        <div class="form-group"><label>Layer 2: 4-Digit PIN (Staff: 1122 | Admin: 9988)</label><input type="password" id="loginPin" maxlength="4" placeholder="Enter 4-digit PIN" required /></div>
+        <button type="submit" class="btn btn-primary">Unlock Counter & Pause Public Login</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="dashboardView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2>JIT Canteen Control</h2>
+        <span class="lock-pill">● Session Locked: Login Paused for Students/Faculty</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="role-tag" id="staffRoleBadge">Role: STAFF</span>
+        <button class="btn btn-red" style="padding:7px 12px; font-size:12px;" onclick="logoutCanteen()">Logout & Unpause</button>
+      </div>
+    </header>
+
+    <div class="verify-bar">
+      <div class="verify-group">
+        <button class="btn btn-primary" style="width:auto;" onclick="openScannerModal()">Scan Student QR</button>
+        <form class="lookup-form" onsubmit="handleTokenLookup(event)">
+          <input type="text" id="tokenLookupInput" placeholder="Token No (e.g., 101 or JIT-101)" />
+          <button type="submit" class="btn btn-outline">Verify</button>
+        </form>
+      </div>
+      <button class="btn btn-outline" style="font-size:12px;" onclick="refreshAll()">Sync Live</button>
+    </div>
+
+    <div class="container">
+      <div class="tabs-bar">
+        <button class="tab-btn active" id="tab-INCOMING" onclick="switchTab('INCOMING')">Incoming Orders <span class="count-badge" id="cnt-INCOMING">0</span></button>
+        <button class="tab-btn" id="tab-WAIT_TO_COLLECT" onclick="switchTab('WAIT_TO_COLLECT')">Wait to Collect <span class="count-badge" id="cnt-WAIT_TO_COLLECT">0</span></button>
+        <button class="tab-btn" id="tab-COLLECTED" onclick="switchTab('COLLECTED')">Collected <span class="count-badge" id="cnt-COLLECTED">0</span></button>
+        <button class="tab-btn" id="tab-CANCELLED" onclick="switchTab('CANCELLED')">Cancelled <span class="count-badge" id="cnt-CANCELLED">0</span></button>
+        <button class="tab-btn" id="tab-MENU" onclick="switchTab('MENU')">Menu & Stock</button>
+        <button class="tab-btn" id="tab-SALES" onclick="switchTab('SALES')">Daily Sales</button>
+      </div>
+
+      <div id="ordersSection" class="orders-grid"></div>
+
+      <div id="menuSection" class="hidden">
+        <div class="panel-card">
+          <h3>Add New Dish</h3>
+          <form class="add-dish-form" onsubmit="handleAddDish(event)">
+            <div class="form-group" style="margin:0;"><label>Name</label><input type="text" id="newDishName" required /></div>
+            <div class="form-group" style="margin:0;"><label>Category</label>
+              <select id="newDishCat"><option>Breakfast</option><option>Lunch & Meals</option><option>Snacks</option><option>Beverages</option></select>
+            </div>
+            <div class="form-group" style="margin:0;"><label>Price (₹)</label><input type="number" id="newDishPrice" min="5" required /></div>
+            <div class="form-group" style="margin:0;"><label>Stock</label><input type="number" id="newDishStock" min="1" value="25" required /></div>
+            <div class="form-group" style="margin:0;"><label>Type</label><select id="newDishVeg"><option value="1">Veg</option><option value="0">Non-Veg</option></select></div>
+            <button type="submit" class="btn btn-primary">Add Dish</button>
+          </form>
+        </div>
+        <div class="panel-card">
+          <table>
+            <thead><tr><th>Dish</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="stockTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="salesSection" class="hidden"><div class="sales-grid" id="salesCardsGrid"></div></div>
+    </div>
+  </div>
+
+  <div id="scannerModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header"><h3>Student QR Scanner</h3><button class="close-btn" onclick="closeModal('scannerModal')">✕</button></div>
+      <div class="scanner-frame">
+        <strong>Click active token to simulate QR scan:</strong>
+        <div class="quick-qr-list" id="quickQrChips"></div>
+      </div>
+      <form onsubmit="handleQrManualSubmit(event)">
+        <div class="form-group"><label>QR Secret Key</label><input type="text" id="qrSecretInput" placeholder="JIT-101-XXXXXX" required /></div>
+        <button type="submit" class="btn btn-primary">Verify Scanned QR</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="verifyResultModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header"><h3>Token Verification</h3><button class="close-btn" onclick="closeModal('verifyResultModal')">✕</button></div>
+      <div id="verifyResultBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let allOrders = [], salesSummary = {}, menuList = [], currentTab = 'INCOMING', pollTimer = null;
+
+    async function initPortal() {
+      const res = await fetch('/api/canteen/session');
+      const data = await res.json();
+      const hasAuth = sessionStorage.getItem('jit_canteen_auth') === 'true';
+      if (data.session.is_active === 1 && hasAuth) {
+        showDashboard(data.session.staff_role || 'STAFF');
+      } else if (data.session.is_active === 1 && !hasAuth) {
+        document.getElementById('pausedView').classList.remove('hidden');
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('dashboardView').classList.add('hidden');
+      } else {
+        sessionStorage.removeItem('jit_canteen_auth');
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('pausedView').classList.add('hidden');
+        document.getElementById('dashboardView').classList.add('hidden');
+      }
+    }
+
+    async function handleCanteenLogin(e, forceReset) {
+      e.preventDefault();
+      const passkey = document.getElementById(forceReset ? 'resetPasskey' : 'loginPasskey').value;
+      const pin = document.getElementById(forceReset ? 'resetPin' : 'loginPin').value;
+      const res = await fetch('/api/canteen/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passkey, pin, forceReset })
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error); if (data.paused) initPortal(); return; }
+      sessionStorage.setItem('jit_canteen_auth', 'true');
+      showDashboard(data.staff_role);
+    }
+
+    function showDashboard(role) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('pausedView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      document.getElementById('staffRoleBadge').textContent = 'Role: ' + role;
+      refreshAll();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(refreshAll, 4000);
+    }
+
+    async function logoutCanteen() {
+      await fetch('/api/canteen/logout', { method: 'POST' });
+      sessionStorage.removeItem('jit_canteen_auth');
+      clearInterval(pollTimer);
+      initPortal();
+    }
+
+    async function refreshAll() {
+      const [ordRes, menuRes] = await Promise.all([fetch('/api/canteen/orders'), fetch('/api/menu')]);
+      const ordData = await ordRes.json();
+      const menuData = await menuRes.json();
+      allOrders = ordData.orders || [];
+      salesSummary = ordData.summary || {};
+      menuList = menuData.menu || [];
+      ['INCOMING', 'WAIT_TO_COLLECT', 'COLLECTED', 'CANCELLED'].forEach(st => {
+        document.getElementById('cnt-' + st).textContent = allOrders.filter(o => o.status === st).length;
+      });
+      renderCurrentTab();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('ordersSection').classList.toggle('hidden', tab === 'MENU' || tab === 'SALES');
+      document.getElementById('menuSection').classList.toggle('hidden', tab !== 'MENU');
+      document.getElementById('salesSection').classList.toggle('hidden', tab !== 'SALES');
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      if (currentTab === 'MENU') return renderStockTable();
+      if (currentTab === 'SALES') return renderSalesSummary();
+      const list = allOrders.filter(o => o.status === currentTab);
+      const grid = document.getElementById('ordersSection');
+      if (!list.length) { grid.innerHTML = '<p style="color:var(--muted);">No orders in this stage.</p>'; return; }
+      grid.innerHTML = list.map(o => {
+        const isCash = o.payment_mode === 'CASH';
+        let btns = '';
+        if (currentTab === 'INCOMING') {
+          btns = `<div class="card-actions"><button class="btn btn-primary" onclick="markComplete(${o.order_id})">Complete ✓</button></div>`;
+        } else if (currentTab === 'WAIT_TO_COLLECT') {
+          btns = `<div class="card-actions">
+            <button class="btn ${isCash ? 'btn-orange' : 'btn-green'}" onclick="verifyTokenDirect('${o.token_no}')">${isCash ? 'Collect ₹' + o.total_amount : 'Verify & Collect'}</button>
+            ${isCash ? `<button class="btn btn-outline" style="color:var(--red);" onclick="cancelCashOrder(${o.order_id}, '${o.token_no}')">Cancel</button>` : ''}
+          </div>`;
+        } else {
+          btns = `<div style="padding:0 14px 14px; font-size:12px; font-weight:700; color:${currentTab === 'COLLECTED' ? 'var(--green)' : 'var(--red)'};">${currentTab} (${o.updated_at})</div>`;
+        }
+        return `<div class="order-card ${isCash ? 'cash' : 'online'}">
+          <div>
+            <div class="card-strip"><span>${isCash ? 'CASH ₹' + o.total_amount : 'PAID ONLINE ₹' + o.total_amount}</span><span>${o.created_at}</span></div>
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between;"><div class="token-big">${o.token_no}</div><span style="font-size:11px; color:var(--muted);">${o.qr_secret}</span></div>
+              <div style="font-size:12px; color:var(--muted); margin:4px 0;"><strong>${o.user_name}</strong> • ${o.user_id}</div>
+              <div class="items-box">${o.items.map(i => `<div class="item-line"><span>${i.item_name} × ${i.quantity}</span><span>₹${i.price * i.quantity}</span></div>`).join('')}</div>
+            </div>
+          </div>${btns}</div>`;
+      }).join('');
+    }
+
+    async function markComplete(id) {
+      await fetch('/api/canteen/orders/' + id + '/complete', { method: 'PATCH' });
+      refreshAll();
+    }
+
+    function openScannerModal() {
+      const active = allOrders.filter(o => o.status === 'INCOMING' || o.status === 'WAIT_TO_COLLECT');
+      document.getElementById('quickQrChips').innerHTML = active.length
+        ? active.map(o => `<button type="button" class="quick-qr-chip" onclick="document.getElementById('qrSecretInput').value='${o.qr_secret}'">${o.token_no}</button>`).join('')
+        : '<span style="font-size:11px; color:var(--muted);">No active tokens</span>';
+      document.getElementById('qrSecretInput').value = '';
+      document.getElementById('scannerModal').classList.add('open');
+    }
+
+    function handleQrManualSubmit(e) {
+      e.preventDefault();
+      const q = document.getElementById('qrSecretInput').value.trim();
+      closeModal('scannerModal');
+      verifyTokenDirect(q);
+    }
+
+    function handleTokenLookup(e) {
+      e.preventDefault();
+      const q = document.getElementById('tokenLookupInput').value.trim();
+      if (q) verifyTokenDirect(q);
+    }
+
+    async function verifyTokenDirect(query) {
+      const res = await fetch('/api/canteen/orders/verify', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query })
+      });
+      const data = await res.json();
+      const body = document.getElementById('verifyResultBody');
+      if (!res.ok) {
+        body.innerHTML = `<div class="alert-err">${data.error}</div><button class="btn btn-outline" style="width:100%;" onclick="closeModal('verifyResultModal')">Close</button>`;
+        document.getElementById('verifyResultModal').classList.add('open');
+        return;
+      }
+      const o = data.order, isCash = o.payment_mode === 'CASH';
+      body.innerHTML = `
+        <div style="background:${isCash ? 'var(--orange-bg)' : 'var(--green-bg)'}; padding:12px; border-radius:10px; margin-bottom:12px;">
+          <strong>${o.token_no}</strong> — ${o.user_name} (${o.user_id})<br/>
+          <small>${isCash ? 'Cash to Collect: ₹' + o.total_amount : 'Paid Online: ₹' + o.total_amount}</small>
+        </div>
+        <div class="items-box">${o.items.map(i => `<div class="item-line"><span>${i.item_name} × ${i.quantity}</span><span>₹${i.price * i.quantity}</span></div>`).join('')}</div>
+        <div style="display:grid; gap:8px;">
+          <button class="btn ${isCash ? 'btn-orange' : 'btn-green'}" style="width:100%;" onclick="confirmCollect(${o.order_id})">${isCash ? 'Cash ₹' + o.total_amount + ' Received & Collected ✓' : 'Confirm Handover & Collected ✓'}</button>
+          ${isCash ? `<button class="btn btn-red" style="width:100%;" onclick="cancelCashOrder(${o.order_id}, '${o.token_no}')">Cancel Cash Order</button>` : ''}
+        </div>`;
+      document.getElementById('tokenLookupInput').value = '';
+      document.getElementById('verifyResultModal').classList.add('open');
+    }
+
+    async function confirmCollect(id) {
+      await fetch('/api/canteen/orders/' + id + '/collect', { method: 'POST' });
+      closeModal('verifyResultModal');
+      refreshAll();
+    }
+
+    async function cancelCashOrder(id, tokenNo) {
+      if (!confirm('Cancel Cash Order ' + tokenNo + '?')) return;
+      await fetch('/api/canteen/orders/' + id + '/cancel', { method: 'POST' });
+      closeModal('verifyResultModal');
+      refreshAll();
+    }
+
+    function renderStockTable() {
+      document.getElementById('stockTableBody').innerHTML = menuList.map(m => `<tr>
+        <td><strong>${m.name}</strong></td><td>${m.category}</td><td>₹${m.price}</td>
+        <td><input type="number" class="stock-input" min="0" value="${m.stock_count}" onchange="updateDish(${m.item_id}, {stock_count: Number(this.value)})" /></td>
+        <td style="font-weight:700; color:${m.is_available && m.stock_count > 0 ? 'var(--green)' : 'var(--red)'};">${m.is_available && m.stock_count > 0 ? 'In Stock' : 'Out'}</td>
+        <td><button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="updateDish(${m.item_id}, {is_available: ${m.is_available ? 0 : 1}})">${m.is_available ? 'Pause' : 'Enable'}</button></td>
+      </tr>`).join('');
+    }
+
+    async function updateDish(id, payload) {
+      await fetch('/api/canteen/menu/' + id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      refreshAll();
+    }
+
+    async function handleAddDish(e) {
+      e.preventDefault();
+      await fetch('/api/canteen/menu', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('newDishName').value,
+          category: document.getElementById('newDishCat').value,
+          price: Number(document.getElementById('newDishPrice').value),
+          stock_count: Number(document.getElementById('newDishStock').value),
+          is_veg: Number(document.getElementById('newDishVeg').value)
+        })
+      });
+      e.target.reset();
+      refreshAll();
+    }
+
+    function renderSalesSummary() {
+      const s = salesSummary;
+      document.getElementById('salesCardsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-label">TOTAL ORDERS</div><div class="stat-val">${s.totalOrders || 0}</div></div>
+        <div class="stat-card"><div class="stat-label">COLLECTED</div><div class="stat-val" style="color:var(--green);">${s.collectedCount || 0}</div></div>
+        <div class="stat-card"><div class="stat-label">CANCELLED</div><div class="stat-val" style="color:var(--red);">${s.cancelledCount || 0}</div></div>
+        <div class="stat-card"><div class="stat-label">CASH COLLECTED</div><div class="stat-val" style="color:var(--orange);">₹${s.cashCollected || 0}</div></div>
+        <div class="stat-card"><div class="stat-label">ONLINE COLLECTED</div><div class="stat-val" style="color:var(--blue);">₹${s.onlineCollected || 0}</div></div>
+        <div class="stat-card" style="background:var(--primary-dark); color:#fff;"><div class="stat-label" style="color:#bbf7d0;">TOTAL REVENUE</div><div class="stat-val">₹${s.totalRevenue || 0}</div></div>`;
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    initPortal();
+  </script>
+</body>
+</html>
